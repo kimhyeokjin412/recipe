@@ -60,7 +60,8 @@ h2{font-size:17px}
 .wx .m{flex:1;display:grid}.wx b{font-size:17px}.wx span{font-size:13px;opacity:.9}
 .wx .t{font-family:var(--disp);font-weight:800;font-size:28px;font-variant-numeric:tabular-nums}
 .pick{all:unset;cursor:pointer;display:grid;width:100%;box-sizing:border-box}
-.pick .pic{border-radius:0;font-size:24px;aspect-ratio:auto;height:196px}
+.pick .pic{border-radius:0;font-size:22px;aspect-ratio:auto;height:100px}
+.pick .pic img{object-position:50% 45%}
 .pick .body{padding:14px 16px 16px;display:grid;gap:6px;color:var(--cink)}
 .pick .q{font-family:var(--disp);font-weight:800;font-size:21px;line-height:1.3}
 .tip{font-size:14px;color:var(--cmuted)}
@@ -123,6 +124,24 @@ ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;
 .viewer img{display:block;width:100%;max-width:1080px;height:auto;cursor:zoom-in}
 .viewer.z{place-items:start}.viewer.z img{width:230%;max-width:none;cursor:zoom-out}
 .viewer .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:44px;height:44px;border-radius:99px;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:24px;line-height:1;padding:0}
+.tw{position:relative}
+.yk{position:absolute;right:10px;bottom:calc(100% - 7px);width:118px;height:112px;overflow:hidden;z-index:2;pointer-events:none}
+.yk .ykin{position:absolute;left:0;right:0;bottom:0}
+.yk.in .ykin{animation:ykUp .75s cubic-bezier(.2,.9,.3,1.25) .25s both}
+.yk button{all:unset;display:block;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.yk img{display:block;width:118px;height:auto;transform-origin:50% 100%;animation:ykIdle 7s ease-in-out 1.6s infinite}
+.yk .hop{animation:ykHop .62s ease-out}
+.yk .hrt{position:absolute;left:18px;top:6px;font-size:18px;color:#ff7aa2;animation:ykHeart .9s ease-out forwards;pointer-events:none}
+@keyframes ykUp{from{transform:translateY(105%)}to{transform:translateY(0)}}
+@keyframes ykIdle{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(1.5px) rotate(0)}60%{transform:translateY(0) rotate(0)}68%{transform:rotate(-7deg)}76%{transform:rotate(4deg)}84%{transform:rotate(0)}}
+@keyframes ykHop{0%{transform:translateY(0)}35%{transform:translateY(-22px)}60%{transform:translateY(0)}78%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+@keyframes ykHeart{from{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1}to{transform:translateY(-26px) scale(1.15);opacity:0}}
+.roam{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.rm{position:absolute;left:0;top:0;background:url(img/ui/yuki-run.webp) 0 0/400% 100% no-repeat;will-change:transform,opacity}
+.dust{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fff 0,#fbf8f4 42%,#e6ded5 66%,rgba(230,222,213,0) 74%);animation:dust .6s ease-out forwards;will-change:transform,opacity}
+@keyframes dust{from{transform:translate(var(--x),var(--y)) scale(.35);opacity:.95}to{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 10px)) scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.yk *,.yk.in .ykin{animation:none!important}.roam{display:none}}
+.pic.has .n,.pic.has .g{display:none}
 .empty{color:var(--cmuted);background:var(--card);font-size:14px;text-align:center;padding:24px 12px;border-radius:16px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;pointer-events:none}
 nav.tabs .bar{pointer-events:auto;width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -171,12 +190,12 @@ const SC={
 const SC_ORDER=["snow","rain","wind","cloudy","clear-cool","clear-mild","clear-hot"];
 const TAG={rain:"비 오는 날",cold:"추운 날",hot:"더운 날",any:"아무 때나"};
 const T={
- ko:{logo:"오늘의 요리",g:"오",home:"홈",list:"레시피",genres:"종류별 레시피",easy:"간편",zoom:"그림 크게 보기",full:"눌러서 전체 보기",close:"닫기",rr:"↻ 다른 메뉴 보기",instT:"앱으로 설치하면 더 편해요",instA:"아이콘을 눌러 바로 열 수 있어요.",instGo:"설치",instI:s=>`아래 ${s} 공유 버튼 → 「홈 화면에 추가」를 누르면 앱처럼 쓸 수 있어요.`,instX:"닫기",plain:"오늘은 {m} 어때요?",seasonNote:"조미료는 처음 넣을 기준 분량이에요. 맛을 보며 조절하세요.",cnt:n=>`${n}가지`,all:"전체",search:"메뉴 이름·재료로 검색",none:"레시피가 없어요.",
+ ko:{logo:"오늘의 요리",g:"오",home:"홈",list:"레시피",genres:"종류별 레시피",easy:"간편",yuki:"유키",zoom:"그림 크게 보기",full:"눌러서 전체 보기",close:"닫기",rr:"↻ 다른 메뉴 보기",instT:"앱으로 설치하면 더 편해요",instA:"아이콘을 눌러 바로 열 수 있어요.",instGo:"설치",instI:s=>`아래 ${s} 공유 버튼 → 「홈 화면에 추가」를 누르면 앱처럼 쓸 수 있어요.`,instX:"닫기",plain:"오늘은 {m} 어때요?",seasonNote:"조미료는 처음 넣을 기준 분량이에요. 맛을 보며 조절하세요.",cnt:n=>`${n}가지`,all:"전체",search:"메뉴 이름·재료로 검색",none:"레시피가 없어요.",
    back:"‹ 뒤로",ing:"재료",how:"만드는 법",serv:n=>`${n}인분`,min:"분",steps:n=>`${n}단계`,loading:"레시피를 불러오는 중…",sheetErr:"시트를 불러오지 못해서 저장된 레시피를 보여주고 있어요.",
    sample:"지금은 예시 레시피예요. 시트를 연결하면 직접 넣은 레시피로 바뀌어요.",todayFor:"오늘의 추천",lo:"최저",hi:"최고",city:"후쿠오카",
    date:d=>`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`,fxOn:"날씨 효과 끄기",fxOff:"날씨 효과 켜기",prev:"미리보기",
    sn:{"rain":"비","snow":"눈","wind":"바람","cloudy":"흐림","clear-cool":"맑고 쌀쌀","clear-mild":"맑고 포근","clear-hot":"맑고 더움"}},
- ja:{logo:"今日のごはん",g:"今",home:"ホーム",list:"レシピ",genres:"種類別レシピ",easy:"お手軽",zoom:"イラストを拡大",full:"タップして全体を見る",close:"閉じる",rr:"↻ ほかのメニューを見る",instT:"アプリとして追加すると便利です",instA:"アイコンからすぐ開けます。",instGo:"追加",instI:s=>`下の ${s} 共有ボタン →「ホーム画面に追加」で、アプリのように使えます。`,instX:"閉じる",plain:"今日は{m}はいかが？",seasonNote:"調味料は最初に入れる目安の量です。味をみながら調整してください。",cnt:n=>`${n}品`,all:"すべて",search:"メニュー名・材料で検索",none:"レシピがありません。",
+ ja:{logo:"今日のごはん",g:"今",home:"ホーム",list:"レシピ",genres:"種類別レシピ",easy:"お手軽",yuki:"ユキ",zoom:"イラストを拡大",full:"タップして全体を見る",close:"閉じる",rr:"↻ ほかのメニューを見る",instT:"アプリとして追加すると便利です",instA:"アイコンからすぐ開けます。",instGo:"追加",instI:s=>`下の ${s} 共有ボタン →「ホーム画面に追加」で、アプリのように使えます。`,instX:"閉じる",plain:"今日は{m}はいかが？",seasonNote:"調味料は最初に入れる目安の量です。味をみながら調整してください。",cnt:n=>`${n}品`,all:"すべて",search:"メニュー名・材料で検索",none:"レシピがありません。",
    back:"‹ 戻る",ing:"材料",how:"作り方",serv:n=>`${n}人分`,min:"分",steps:n=>`${n}ステップ`,loading:"レシピを読み込み中…",sheetErr:"シートを読み込めなかったので、保存されたレシピを表示しています。",
    sample:"いまは例のレシピです。シートをつなぐと、登録したレシピに変わります。",todayFor:"今日のおすすめ",lo:"最低",hi:"最高",city:"福岡",
    date:d=>`${d.getMonth()+1}月${d.getDate()}日(${"日月火水木金土"[d.getDay()]})`,fxOn:"天気エフェクトをオフ",fxOff:"天気エフェクトをオン",prev:"プレビュー",
@@ -205,8 +224,44 @@ const steps=r=>lines(L==="ja"?(r.sja||r.sko):r.sko);
 const tip=r=>String((L==="ja"?r.tja:r.tko)||"").trim();
 function photoURL(u){u=String(u||"").trim();if(!u)return"";const m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);
   if(/drive\.google\.com/.test(u)&&m)return"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1200";return/^https:\/\//.test(u)?u:""}
-function pic(r,cls=""){const g=G[r.g],p=photoURL(r.photo);
-  return `<div class="pic c${g.c} ${cls}"><span class="g">${g.gl}</span>${p?`<img src="${esc(p)}" alt="${esc(nm(r))}" loading="lazy" onerror="this.remove()">`:""}<span class="n">${esc(nm(r))}</span></div>`}
+function pic(r,cls=""){const g=G[r.g],p=photoURL(r.photo)||thumbURL(r.ill);
+  return `<div class="pic c${g.c} ${cls}"><span class="g">${g.gl}</span>${p?`<img src="${esc(p)}" alt="${esc(nm(r))}" loading="lazy" onload="this.parentNode.classList.add('has')" onerror="this.remove()">`:""}<span class="n">${esc(nm(r))}</span></div>`}
+/* 유키: 홈 카드 위에서 빼꼼 + 레시피 화면에서 가끔 지나가기 */
+let ykShown=false;
+function yukiPeek(){const first=!ykShown;if(first)setTimeout(()=>{ykShown=true},1400);
+  return `<div class="yk${first?" in":""}"><div class="ykin"><button data-act="yuki" aria-label="${esc(t().yuki)}"><img src="img/ui/yuki-peek.webp" alt="" draggable="false"></button></div></div>`}
+function yukiHop(b){const i=b.querySelector("img");if(!i)return;b.classList.remove("hop");void b.offsetWidth;b.classList.add("hop");setTimeout(()=>b.classList.remove("hop"),650);
+  const h=document.createElement("span");h.className="hrt";h.textContent="♥";b.closest(".yk").appendChild(h);setTimeout(()=>h.remove(),950)}
+let runT=0,runN=0;
+/* 레시피 화면에서 가끔 유키가 뛰어놀아요: 가로지르기·멀어지기·다가오기·멈췄다 가기 중 랜덤, 멀수록 작게 */
+const reduceMo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function scheduleRun(first){clearTimeout(runT);if(reduceMo())return;if(first){runN=0;const im=new Image();im.src="img/ui/yuki-run.webp"}if(runN>=4)return;
+  runT=setTimeout(()=>{if(!S.detail||document.hidden)return scheduleRun(false);runN++;roamOnce();scheduleRun(false)},first?3500+Math.random()*3000:15000+Math.random()*15000)}
+function stopRoam(){clearTimeout(runT);const r=document.querySelector(".roam");if(r)r.remove()}
+function roamOnce(){const W=innerWidth,H=innerHeight,R=(a,b)=>a+Math.random()*(b-a);
+  let box=document.querySelector(".roam");if(!box){box=document.createElement("div");box.className="roam";box.setAttribute("aria-hidden","true");document.body.appendChild(box)}
+  const hz=H*.2,gd=H*.9,dir=Math.random()<.5?1:-1,type=["cross","cross","away","toward","pause"][Math.floor(Math.random()*5)],off=140;
+  let x0,y0,x1,y1;
+  if(type==="away"){x0=dir>0?-off:W+off;y0=R(H*.72,H*.88);x1=dir>0?R(W*.55,W*.9):R(W*.1,W*.45);y1=hz+R(0,H*.08)}
+  else if(type==="toward"){x0=dir>0?R(W*.1,W*.45):R(W*.55,W*.9);y0=hz+R(0,H*.08);x1=dir>0?W+off:-off;y1=R(H*.72,H*.92)}
+  else{x0=dir>0?-off:W+off;x1=dir>0?W+off:-off;y0=R(H*.3,H*.82);y1=y0+R(-H*.08,H*.08)}
+  const sc=y=>Math.max(.4,Math.min(1.25,.42+.8*(y-hz)/(gd-hz))),el=document.createElement("div");el.className="rm";box.appendChild(el);
+  const dist=Math.hypot(x1-x0,y1-y0),avg=(sc(y0)+sc(y1))/2,dur=dist/(300*avg)*1000,pauseAt=type==="pause"?R(.35,.6):-1,pauseLen=1300;
+  let t0=0,last=0,dustT=0,paused=0,pauseDone=false,prog=0;
+  const step=now=>{if(!el.isConnected)return;if(!t0){t0=now;last=now}const dt=now-last;last=now;
+    if(pauseAt>=0&&!pauseDone&&prog>=pauseAt){paused+=dt;if(paused>=pauseLen)pauseDone=true}else prog=Math.min(1,prog+dt/dur);
+    const x=x0+(x1-x0)*prog,y=y0+(y1-y0)*prog,s=sc(y),w=118*s,h=w*181/240,moving=!(pauseAt>=0&&!pauseDone&&prog>=pauseAt);
+    let op=1;if(type==="away")op=Math.min(1,(1-prog)/.22);if(type==="toward")op=Math.min(1,prog/.22);op*=.65+.35*Math.min(1,s);
+    const fr=moving?Math.floor((now-t0)/105)%4:1,bob=moving?0:Math.sin(now/180)*2;
+    el.style.width=w+"px";el.style.height=h+"px";el.style.opacity=op;el.style.backgroundPosition=(fr*100/3)+"% 0";
+    el.style.transform=`translate(${x-w/2}px,${y-h+bob}px) scaleX(${dir})`;
+    if(moving&&now-dustT>110&&op>.3){dustT=now;const d=document.createElement("span"),ds=Math.max(8,22*s);d.className="dust";
+      d.style.width=d.style.height=ds+"px";d.style.setProperty("--x",(x-dir*w*.34-ds/2)+"px");d.style.setProperty("--y",(y-h*.12-ds/2)+"px");d.style.setProperty("--dx",(-dir*R(8,18)*s)+"px");
+      d.style.opacity=op;box.insertBefore(d,el);setTimeout(()=>d.remove(),650)}
+    if(prog<1)requestAnimationFrame(step);else el.remove()};
+  requestAnimationFrame(step)}
+/* 목록·추천 카드용 썸네일: img/t/ 폴더의 같은 이름 파일 (일러스트 위쪽 완성 음식 부분) */
+function thumbURL(u){u=String(u||"").trim();if(!u||/^https:/.test(u))return"";return"img/t/"+u.split("/").map(encodeURIComponent).join("/")}
 /* 레시피 일러스트: 레시피 화면에 들어갈 때만 불러와요 (img 폴더의 WebP 파일) */
 function illURL(u){u=String(u||"").trim();if(!u)return"";if(/^https:\/\//.test(u))return photoURL(u);return"img/"+u.split("/").map(encodeURIComponent).join("/")}
 const ZM=()=>`<span class="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>${esc(t().full)}</span>`;
@@ -296,10 +351,10 @@ function home(){const x=t();if(!S.recipes.length)return `<p class="empty">${x.lo
   const sc=curScene(),r=(S.override&&S.overridePick&&S.recipes.find(v=>v.id===S.overridePick))||shownPick(),msg=SC[sc][L];
   const counts=Object.keys(K).map(g=>[g,S.recipes.filter(r=>r.type===g).length]),showT=S.wx&&!S.override;
   return `${installBar()}<section><h1>${x.todayFor}</h1><p class="sub">${x.date(new Date())} · ${x.city}</p>${S.src==="err"?`<p class="note">${x.sheetErr}</p>`:""}</section>
-  <section class="today">
+  <div class="tw">${yukiPeek()}<section class="today">
     <div class="wx">${ICON[SC[sc].ic]}<div class="m"><b>${msg[0]}</b><span>${showT?`${x.lo} ${S.wx.min}° · ${x.hi} ${S.wx.max}°`:x.sn[sc]}</span></div>${showT?`<span class="t">${S.wx.max}°</span>`:""}</div>
     ${r?`<button class="pick" data-open="${esc(r.id)}">${pic(r)}<div class="body"><div class="q">${esc(curKind()==="any"||r.tags.includes(TAG[curKind()])?msg[1]:x.plain).replace("{m}",`<span style="color:var(--${G[r.g].c})">${esc(nm(r))}</span>`)}</div>${meta(r)}${tip(r)?`<div class="tip">${esc(tip(r))}</div>`:""}</div></button><button class="rr" data-act="rr">${x.rr}</button>`:""}
-  </section>
+  </section></div>
   ${PREVIEW?`<div class="preview"><span>${x.prev}</span>${SC_ORDER.map(k=>`<button data-wx="${k}" aria-pressed="${curScene()===k}">${x.sn[k]}</button>`).join("")}</div>`:""}
   <section><div class="sec-h"><h2>${x.genres}</h2></div>
     <div class="tiles">${counts.map(([g,n])=>`<button class="tile c${K[g].c}" data-genre="${g}"><b>${K[g][L]}</b><span>${x.cnt(n)}</span><i aria-hidden="true">${K[g].gl[L]}</i></button>`).join("")}</div></section>`}
@@ -538,7 +593,7 @@ function render(){const x=t();document.documentElement.lang=L;
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===L)));
   const fb=document.getElementById("fxbtn");fb.setAttribute("aria-pressed",String(S.fxOn));fb.setAttribute("aria-label",S.fxOn?x.fxOn:x.fxOff);fb.title=fb.getAttribute("aria-label");
   document.querySelectorAll("#tabbar button").forEach(b=>{b.querySelector("span").textContent=x[b.dataset.tab];if(b.dataset.tab===S.tab&&!S.detail)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  V.innerHTML=S.detail?detail(S.detail):S.tab==="list"?list():home();applyScene()}
+  V.innerHTML=S.detail?detail(S.detail):S.tab==="list"?list():home();applyScene();if(S.detail){if(V.dataset.run!==S.detail){V.dataset.run=S.detail;scheduleRun(true)}}else{stopRoam();V.dataset.run=""}}
 function go(fn){closeViewer();fn();scrollTo(0,0);render()}
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -549,6 +604,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.genre)return go(()=>{S.tab="list";S.gf=d.genre;S.detail=null});
   if(d.gf){S.gf=d.gf;return render()}
   if(d.wx){S.override=d.wx;S.overridePick=null;return render()}
+  if(d.act==="yuki"){yukiHop(b);return}
   if(d.act==="zoom"){if(b.classList.contains("ok")){const i=b.querySelector("img");if(i)openViewer(i.currentSrc||i.src)}return}
   if(d.act==="rr"){reroll();return render()}
   if(d.act==="inst"&&instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;render()});return}
