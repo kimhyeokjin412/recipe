@@ -136,18 +136,11 @@ ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;
 @keyframes ykIdle{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(1.5px) rotate(0)}60%{transform:translateY(0) rotate(0)}68%{transform:rotate(-7deg)}76%{transform:rotate(4deg)}84%{transform:rotate(0)}}
 @keyframes ykHop{0%{transform:translateY(0)}35%{transform:translateY(-22px)}60%{transform:translateY(0)}78%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 @keyframes ykHeart{from{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1}to{transform:translateY(-26px) scale(1.15);opacity:0}}
-.sw2{position:relative}.sw2>.sheet{position:relative;z-index:1}
-.run{position:absolute;left:0;right:0;top:-50px;height:54px;overflow:hidden;pointer-events:none;z-index:0}
-.runner{position:absolute;bottom:-6px;left:100%;width:72px;visibility:hidden}
-.runner img{display:block;width:100%;height:auto}
-.runner.go{visibility:visible;animation:ykRun 4.2s linear forwards}.runner.go.rev{animation-name:ykRunR}
-.runner.go img{animation:ykBounce .34s ease-in-out infinite}.runner.rev img{transform:scaleX(-1)}
-.runner.go.rev img{animation-name:ykBounceR}
-@keyframes ykRun{from{left:100%}to{left:-90px}}
-@keyframes ykRunR{from{left:-90px}to{left:100%}}
-@keyframes ykBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@keyframes ykBounceR{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-10px)}}
-@media (prefers-reduced-motion:reduce){.yk *,.yk.in .ykin{animation:none!important}.run{display:none}}
+.roam{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.rm{position:absolute;left:0;top:0;background:url(img/ui/yuki-run.webp) 0 0/400% 100% no-repeat;will-change:transform,opacity}
+.dust{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fff 0,#fbf8f4 42%,#e6ded5 66%,rgba(230,222,213,0) 74%);animation:dust .6s ease-out forwards;will-change:transform,opacity}
+@keyframes dust{from{transform:translate(var(--x),var(--y)) scale(.35);opacity:.95}to{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 10px)) scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.yk *,.yk.in .ykin{animation:none!important}.roam{display:none}}
 .pic.has .n,.pic.has .g{display:none}
 .empty{color:var(--cmuted);background:var(--card);font-size:14px;text-align:center;padding:24px 12px;border-radius:16px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;pointer-events:none}
@@ -240,9 +233,33 @@ function yukiPeek(){const first=!ykShown;if(first)setTimeout(()=>{ykShown=true},
 function yukiHop(b){const i=b.querySelector("img");if(!i)return;b.classList.remove("hop");void b.offsetWidth;b.classList.add("hop");setTimeout(()=>b.classList.remove("hop"),650);
   const h=document.createElement("span");h.className="hrt";h.textContent="♥";b.closest(".yk").appendChild(h);setTimeout(()=>h.remove(),950)}
 let runT=0,runN=0;
-function scheduleRun(first){clearTimeout(runT);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(first)runN=0;if(runN>=4)return;
-  runT=setTimeout(()=>{const el=document.querySelector(".runner");if(!el)return;runN++;el.classList.remove("go","rev");void el.offsetWidth;
-    if(Math.random()<.5)el.classList.add("rev");el.classList.add("go");scheduleRun(false)},first?3500+Math.random()*3000:15000+Math.random()*15000)}
+/* 레시피 화면에서 가끔 유키가 뛰어놀아요: 가로지르기·멀어지기·다가오기·멈췄다 가기 중 랜덤, 멀수록 작게 */
+const reduceMo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function scheduleRun(first){clearTimeout(runT);if(reduceMo())return;if(first){runN=0;const im=new Image();im.src="img/ui/yuki-run.webp"}if(runN>=4)return;
+  runT=setTimeout(()=>{if(!S.detail||document.hidden)return scheduleRun(false);runN++;roamOnce();scheduleRun(false)},first?3500+Math.random()*3000:15000+Math.random()*15000)}
+function stopRoam(){clearTimeout(runT);const r=document.querySelector(".roam");if(r)r.remove()}
+function roamOnce(){const W=innerWidth,H=innerHeight,R=(a,b)=>a+Math.random()*(b-a);
+  let box=document.querySelector(".roam");if(!box){box=document.createElement("div");box.className="roam";box.setAttribute("aria-hidden","true");document.body.appendChild(box)}
+  const hz=H*.2,gd=H*.9,dir=Math.random()<.5?1:-1,type=["cross","cross","away","toward","pause"][Math.floor(Math.random()*5)],off=140;
+  let x0,y0,x1,y1;
+  if(type==="away"){x0=dir>0?-off:W+off;y0=R(H*.72,H*.88);x1=dir>0?R(W*.55,W*.9):R(W*.1,W*.45);y1=hz+R(0,H*.08)}
+  else if(type==="toward"){x0=dir>0?R(W*.1,W*.45):R(W*.55,W*.9);y0=hz+R(0,H*.08);x1=dir>0?W+off:-off;y1=R(H*.72,H*.92)}
+  else{x0=dir>0?-off:W+off;x1=dir>0?W+off:-off;y0=R(H*.3,H*.82);y1=y0+R(-H*.08,H*.08)}
+  const sc=y=>Math.max(.4,Math.min(1.25,.42+.8*(y-hz)/(gd-hz))),el=document.createElement("div");el.className="rm";box.appendChild(el);
+  const dist=Math.hypot(x1-x0,y1-y0),avg=(sc(y0)+sc(y1))/2,dur=dist/(300*avg)*1000,pauseAt=type==="pause"?R(.35,.6):-1,pauseLen=1300;
+  let t0=0,last=0,dustT=0,paused=0,pauseDone=false,prog=0;
+  const step=now=>{if(!el.isConnected)return;if(!t0){t0=now;last=now}const dt=now-last;last=now;
+    if(pauseAt>=0&&!pauseDone&&prog>=pauseAt){paused+=dt;if(paused>=pauseLen)pauseDone=true}else prog=Math.min(1,prog+dt/dur);
+    const x=x0+(x1-x0)*prog,y=y0+(y1-y0)*prog,s=sc(y),w=118*s,h=w*181/240,moving=!(pauseAt>=0&&!pauseDone&&prog>=pauseAt);
+    let op=1;if(type==="away")op=Math.min(1,(1-prog)/.22);if(type==="toward")op=Math.min(1,prog/.22);op*=.65+.35*Math.min(1,s);
+    const fr=moving?Math.floor((now-t0)/105)%4:1,bob=moving?0:Math.sin(now/180)*2;
+    el.style.width=w+"px";el.style.height=h+"px";el.style.opacity=op;el.style.backgroundPosition=(fr*100/3)+"% 0";
+    el.style.transform=`translate(${x-w/2}px,${y-h+bob}px) scaleX(${dir})`;
+    if(moving&&now-dustT>110&&op>.3){dustT=now;const d=document.createElement("span"),ds=Math.max(8,22*s);d.className="dust";
+      d.style.width=d.style.height=ds+"px";d.style.setProperty("--x",(x-dir*w*.34-ds/2)+"px");d.style.setProperty("--y",(y-h*.12-ds/2)+"px");d.style.setProperty("--dx",(-dir*R(8,18)*s)+"px");
+      d.style.opacity=op;box.insertBefore(d,el);setTimeout(()=>d.remove(),650)}
+    if(prog<1)requestAnimationFrame(step);else el.remove()};
+  requestAnimationFrame(step)}
 /* 목록·추천 카드용 썸네일: img/t/ 폴더의 같은 이름 파일 (일러스트 위쪽 완성 음식 부분) */
 function thumbURL(u){u=String(u||"").trim();if(!u||/^https:/.test(u))return"";return"img/t/"+u.split("/").map(encodeURIComponent).join("/")}
 /* 레시피 일러스트: 레시피 화면에 들어갈 때만 불러와요 (img 폴더의 WebP 파일) */
@@ -349,12 +366,12 @@ function rlist(){const q=S.q.trim();const l=S.recipes.filter(r=>(S.gf==="all"||r
   return l.length?l.map(r=>`<button class="item" data-open="${esc(r.id)}">${pic(r)}<div><h3>${esc(nm(r))}</h3>${meta(r)}</div></button>`).join(""):`<p class="empty">${t().none}</p>`}
 
 function detail(id){const x=t(),r=S.recipes.find(v=>v.id===id);if(!r)return home();const st=steps(r),ig=ings(r);
-  return `<button class="back" data-act="back">${x.back}</button><div class="sw2"><div class="run" aria-hidden="true"><div class="runner"><img src="img/ui/yuki-peek.webp" alt="" draggable="false"></div></div><div class="sheet">${r.ill?illPic(r):pic(r,"dpic")}
+  return `<button class="back" data-act="back">${x.back}</button><div class="sheet">${r.ill?illPic(r):pic(r,"dpic")}
   <section><h1>${esc(nm(r))}</h1><div style="margin-top:8px">${meta(r)}</div></section>
   ${tip(r)?`<div class="callout">${esc(tip(r))}</div>`:""}
   <section><div class="sec-h"><h2>${x.ing}</h2>${r.sv?`<span>${x.serv(esc(r.sv))}</span>`:""}</div>
   <table class="ing">${ig.map(i=>i.h!=null?`<tr class="grp"><td colspan="2">${esc(i.h)}</td></tr>`:i.n!=null?`<tr class="nt"><td colspan="2">※ ${esc(i.n)}</td></tr>`:`<tr><td>${esc(i.a)}</td><td class="amt">${esc(i.b)}</td></tr>`).join("")}</table><p class="note" style="color:var(--cmuted);margin:10px 0 0">${x.seasonNote}</p></section>
-  <section><div class="sec-h"><h2>${x.how}</h2><span>${x.steps(st.length)}</span></div><ol class="steps">${st.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol></section></div></div>`}
+  <section><div class="sec-h"><h2>${x.how}</h2><span>${x.steps(st.length)}</span></div><ol class="steps">${st.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol></section></div>`}
 
 /* ---- 날씨 장면 (디자인 시안과 같은 코드) ---- */
 class Scene {
@@ -576,7 +593,7 @@ function render(){const x=t();document.documentElement.lang=L;
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===L)));
   const fb=document.getElementById("fxbtn");fb.setAttribute("aria-pressed",String(S.fxOn));fb.setAttribute("aria-label",S.fxOn?x.fxOn:x.fxOff);fb.title=fb.getAttribute("aria-label");
   document.querySelectorAll("#tabbar button").forEach(b=>{b.querySelector("span").textContent=x[b.dataset.tab];if(b.dataset.tab===S.tab&&!S.detail)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  V.innerHTML=S.detail?detail(S.detail):S.tab==="list"?list():home();applyScene();if(S.detail){if(V.dataset.run!==S.detail){V.dataset.run=S.detail;scheduleRun(true)}}else{clearTimeout(runT);V.dataset.run=""}}
+  V.innerHTML=S.detail?detail(S.detail):S.tab==="list"?list():home();applyScene();if(S.detail){if(V.dataset.run!==S.detail){V.dataset.run=S.detail;scheduleRun(true)}}else{stopRoam();V.dataset.run=""}}
 function go(fn){closeViewer();fn();scrollTo(0,0);render()}
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
