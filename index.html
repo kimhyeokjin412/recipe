@@ -137,11 +137,25 @@ ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;
 @keyframes ykHop{0%{transform:translateY(0)}35%{transform:translateY(-22px)}60%{transform:translateY(0)}78%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 @keyframes ykHeart{from{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1}to{transform:translateY(-26px) scale(1.15);opacity:0}}
 .roam{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
-.rm{position:absolute;left:0;top:0;background:url(img/ui/yuki-run.webp) 0 0/400% 100% no-repeat;will-change:transform,opacity}
+.rm{position:absolute;left:0;top:0;background:0 0/400% 100% no-repeat;will-change:transform,opacity}
 .dust{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fff 0,#fbf8f4 42%,#e6ded5 66%,rgba(230,222,213,0) 74%);animation:dust .6s ease-out forwards;will-change:transform,opacity}
 @keyframes dust{from{transform:translate(var(--x),var(--y)) scale(.35);opacity:.95}to{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 10px)) scale(1.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){.yk *,.yk.in .ykin{animation:none!important}.roam{display:none}}
 .pic.has .n,.pic.has .g{display:none}
+.tw{margin-top:70px}
+.roll{position:absolute;top:-5px;bottom:-5px;width:18px;border-radius:9px;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,#cdb88f 0,#efe2c4 30%,#fffaf0 52%,#e6d6b2 75%,#c4ad82 100%);box-shadow:0 3px 8px rgba(40,30,10,.22)}
+.roll::before,.roll::after{content:"";position:absolute;left:-4px;right:-4px;height:9px;border-radius:5px;background:linear-gradient(180deg,#a8744a,#7d5232)}
+.roll::before{top:-6px}.roll::after{bottom:-6px}
+.rl{left:-9px}.rr{right:-9px}
+.ysit{all:unset;position:absolute;left:0;top:0;width:96px;height:72px;z-index:6;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:url(img/ui/yuki-run.webp) 33.333% 0/400% 100% no-repeat;transform-origin:50% 100%;opacity:0}
+.ysit.sitting{width:96px;height:79px;background-image:url(img/ui/yuki-groom.webp);background-size:1200% 100%;background-position:72.727% 0}
+.ysit.idle{animation:ysBreath 2.8s ease-in-out infinite}
+.ysit.hop{animation:ysHop .6s ease-out}
+@keyframes ysBreath{0%,100%{transform:translate(var(--x),var(--y)) scale(1,1)}50%{transform:translate(var(--x),var(--y)) scale(1.01,1.035)}}
+@keyframes ysHop{0%,100%{transform:translate(var(--x),var(--y))}35%{transform:translate(var(--x),calc(var(--y) - 20px))}60%{transform:translate(var(--x),var(--y))}80%{transform:translate(var(--x),calc(var(--y) - 5px))}}
+.replay{border:1px dashed var(--line);background:var(--chip);border-radius:99px;padding:6px 14px;font-size:13px;justify-self:center;color:var(--ink)}
 .empty{color:var(--cmuted);background:var(--card);font-size:14px;text-align:center;padding:24px 12px;border-radius:16px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;pointer-events:none}
 nav.tabs .bar{pointer-events:auto;width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -227,7 +241,48 @@ function photoURL(u){u=String(u||"").trim();if(!u)return"";const m=u.match(/\/d\
 function pic(r,cls=""){const g=G[r.g],p=photoURL(r.photo)||thumbURL(r.ill);
   return `<div class="pic c${g.c} ${cls}"><span class="g">${g.gl}</span>${p?`<img src="${esc(p)}" alt="${esc(nm(r))}" loading="lazy" onload="this.parentNode.classList.add('has')" onerror="this.remove()">`:""}<span class="n">${esc(nm(r))}</span></div>`}
 /* 유키: 홈 카드 위에서 빼꼼 + 레시피 화면에서 가끔 지나가기 */
-let ykShown=false;
+let ykShown=false,introState="none",introTok=0;
+/* 두루마리 연출: 꽂힘 → 유키가 왼쪽으로 달리며 펼침 → 점프해서 위로 → 오른쪽으로 걸어가 앉기 */
+function sitSpot(card,yw,yh){return{x:card.offsetWidth-yw-6,y:-yh+6}}
+/* 앉아서 그루밍: 쉬기(숨쉬기) → 그루밍 반복 또는 한 번 핥고 닦기, 랜덤으로 */
+let groomT=0;const GF=i=>(i*100/11)+"% 0";
+function groomLoop(el){clearTimeout(groomT);const REST=8;el.style.backgroundPosition=GF(REST);
+  const play=(frames,ms,done)=>{let k=0;const tick=()=>{if(!el.isConnected)return;if(k>=frames.length)return done();el.style.backgroundPosition=GF(frames[k++]);groomT=setTimeout(tick,ms)};tick()};
+  /* 쉬는 동안: 눈 뜨고 앉아서 가끔 꼬리 살랑, 깜빡임, 미소 */
+  const rest=(left,done)=>{if(!el.isConnected)return;if(left<=0)return done();const r=Math.random(),seq=r<.35?[11,8]:r<.6?[10,8]:r<.75?[9,9,8]:[8];
+    play(seq,r<.6?160:260,()=>{groomT=setTimeout(()=>rest(left-1,done),700+Math.random()*1100)})};
+  const next=()=>{if(!el.isConnected)return;el.classList.add("idle");el.style.backgroundPosition=GF(REST);
+    rest(2+Math.floor(Math.random()*3),()=>{if(!el.isConnected)return;el.classList.remove("idle");
+      if(Math.random()<.6){const n=2+Math.floor(Math.random()*2),f=[];for(let i=0;i<n;i++)f.push(4,5,6,7);play(f,190,next)}else play([0,1,2,3],170,next)})};
+  next()}
+function placeIdle(){const tw=document.querySelector(".tw");if(!tw)return;const card=tw.querySelector(".today"),y=tw.querySelector(".ysit"),rr=tw.querySelector(".rr");if(!card||!y)return;
+  const s=sitSpot(card,96,79);y.className="ysit sitting";y.style.width="";y.style.height="";y.style.backgroundImage="";y.style.backgroundSize="";y.style.setProperty("--x",s.x+"px");y.style.setProperty("--y",s.y+"px");y.style.transform=`translate(${s.x}px,${s.y}px)`;y.style.opacity=1;groomLoop(y)}
+function scrollIntro(){const tw=document.querySelector(".tw");if(!tw)return;const card=tw.querySelector(".today"),rl=tw.querySelector(".rl"),rr=tw.querySelector(".rr"),ys=tw.querySelector(".ysit");
+  if(!card||!rl||!rr||!ys)return;if(reduceMo()){introState="done";return placeIdle()}
+  const tok=++introTok;introState="running";
+  const W=card.offsetWidth,H=card.offsetHeight,start=W-18+9,yw=96,yh=72,sit=sitSpot(card,yw,yh);
+  tw.querySelectorAll(".dust").forEach(e=>e.remove());clearTimeout(groomT);ys.className="ysit";ys.style.opacity=0;ys.style.width="96px";ys.style.height="72px";ys.style.backgroundImage="url(img/ui/yuki-run.webp)";ys.style.backgroundSize="400% 100%";
+  card.style.clipPath="inset(0 0 0 100%)";rr.style.opacity=0;rl.style.transform=`translate(${start}px,-220px)`;
+  const puff=(x,y,n,s)=>{for(let i=0;i<n;i++){const d=document.createElement("span"),ds=s*(0.7+Math.random()*.6);d.className="dust";d.style.width=d.style.height=ds+"px";
+    d.style.setProperty("--x",(x-ds/2+(Math.random()-.5)*20)+"px");d.style.setProperty("--y",(y-ds/2)+"px");d.style.setProperty("--dx",((Math.random()-.5)*40)+"px");tw.appendChild(d);setTimeout(()=>d.remove(),650)}};
+  const walkFrom=-4,walkDist=sit.x-walkFrom,T={drop:420,pop:520,runS:620,runE:2050,jumpE:2480};T.walkE=T.jumpE+walkDist/130*1000;
+  let t0=0,dustT=0,dropped=false;const at=(x,y,flip,fr)=>{ys.style.backgroundPosition=(fr*100/3)+"% 0";ys.style.transform=`translate(${x}px,${y}px) scaleX(${flip})`};
+  const step=now=>{if(!tw.isConnected||tok!==introTok)return;if(!t0)t0=now;const t=now-t0;
+    if(t<T.drop){const p=t/T.drop;rl.style.transform=`translate(${start}px,${-220*(1-p*p)}px)`}
+    else if(!dropped){dropped=true;rl.style.transform=`translate(${start}px,0)`;rr.style.opacity=1;puff(W-4,H+4,5,22)}
+    if(t>=T.pop&&t<T.runE){const p=Math.max(0,(t-T.runS)/(T.runE-T.runS)),e=p<.1?p*p*5:p,rx=start-(start+9)*Math.min(1,e);
+      rl.style.transform=`translate(${rx}px,0)`;card.style.clipPath=`inset(0 0 0 ${Math.max(0,(rx+9)/W*100)}%)`;
+      const x=rx-yw*.55,y=H-yh+6;ys.style.opacity=Math.min(1,(t-T.pop)/120);at(x,y,-1,Math.floor(t/95)%4);
+      if(t-dustT>110&&t>T.runS){dustT=t;puff(x+yw*.8,H,1,18)}}
+    else if(t>=T.runE&&t<T.jumpE){card.style.clipPath="inset(0 0 0 0)";rl.style.transform="translate(0,0)";
+      const p=(t-T.runE)/(T.jumpE-T.runE),x0=-yw*.55,y0=H-yh+6,x1=walkFrom,y1=sit.y,x=x0+(x1-x0)*p,y=y0+(y1-y0)*p-Math.sin(Math.PI*p)*60;at(x,y,1,2)}
+    else if(t>=T.jumpE&&t<T.walkE){if(!ys.dataset.landed){ys.dataset.landed=1;puff(walkFrom+yw*.5,0,3,14)}
+      const p=(t-T.jumpE)/(T.walkE-T.jumpE),x=walkFrom+walkDist*p;at(x,sit.y+Math.abs(Math.sin(t/140*Math.PI))*-3,1,Math.floor(t/150)%4)}
+    else if(t>=T.walkE){card.style.clipPath="";delete ys.dataset.landed;introState="done";ys.style.transform="";ys.style.backgroundPosition="";puff(sit.x+48,0,3,14);placeIdle();
+      try{localStorage.setItem("hj-intro",String(dayIndex()))}catch(e){};return}
+    requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+function homeAfter(){const tw=document.querySelector(".tw");if(!tw)return;if(introState==="none"){let seen=null;try{seen=localStorage.getItem("hj-intro")}catch(e){}if(!document.querySelector(".replay")&&seen===String(dayIndex())){introState="done";placeIdle()}else scrollIntro()}else if(introState==="running")scrollIntro();else placeIdle()}
 function yukiPeek(){const first=!ykShown;if(first)setTimeout(()=>{ykShown=true},1400);
   return `<div class="yk${first?" in":""}"><div class="ykin"><button data-act="yuki" aria-label="${esc(t().yuki)}"><img src="img/ui/yuki-peek.webp" alt="" draggable="false"></button></div></div>`}
 function yukiHop(b){const i=b.querySelector("img");if(!i)return;b.classList.remove("hop");void b.offsetWidth;b.classList.add("hop");setTimeout(()=>b.classList.remove("hop"),650);
@@ -235,8 +290,10 @@ function yukiHop(b){const i=b.querySelector("img");if(!i)return;b.classList.remo
 let runT=0,runN=0;
 /* 레시피 화면에서 가끔 유키가 뛰어놀아요: 가로지르기·멀어지기·다가오기·멈췄다 가기 중 랜덤, 멀수록 작게 */
 const reduceMo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-function scheduleRun(first){clearTimeout(runT);if(reduceMo())return;if(first){runN=0;const im=new Image();im.src="img/ui/yuki-run.webp"}if(runN>=4)return;
+function scheduleRun(first){clearTimeout(runT);if(reduceMo())return;if(first){runN=0;for(const k in SPR){const im=new Image();im.src=SPR[k].u}}if(runN>=4)return;
   runT=setTimeout(()=>{if(!S.detail||document.hidden)return scheduleRun(false);runN++;roamOnce();scheduleRun(false)},first?3500+Math.random()*3000:15000+Math.random()*15000)}
+/* 달리는 그림: 옆모습(가로지르기), 정면(다가오기), 뒷모습(멀어지기) */
+const SPR={side:{u:"img/ui/yuki-run.webp",ar:181/240,w:118,flip:true},front:{u:"img/ui/yuki-run-front.webp",ar:271/240,w:92,flip:false},back:{u:"img/ui/yuki-run-back.webp",ar:301/240,w:88,flip:false}};
 function stopRoam(){clearTimeout(runT);const r=document.querySelector(".roam");if(r)r.remove()}
 function roamOnce(){const W=innerWidth,H=innerHeight,R=(a,b)=>a+Math.random()*(b-a);
   let box=document.querySelector(".roam");if(!box){box=document.createElement("div");box.className="roam";box.setAttribute("aria-hidden","true");document.body.appendChild(box)}
@@ -245,18 +302,18 @@ function roamOnce(){const W=innerWidth,H=innerHeight,R=(a,b)=>a+Math.random()*(b
   if(type==="away"){x0=dir>0?-off:W+off;y0=R(H*.72,H*.88);x1=dir>0?R(W*.55,W*.9):R(W*.1,W*.45);y1=hz+R(0,H*.08)}
   else if(type==="toward"){x0=dir>0?R(W*.1,W*.45):R(W*.55,W*.9);y0=hz+R(0,H*.08);x1=dir>0?W+off:-off;y1=R(H*.72,H*.92)}
   else{x0=dir>0?-off:W+off;x1=dir>0?W+off:-off;y0=R(H*.3,H*.82);y1=y0+R(-H*.08,H*.08)}
-  const sc=y=>Math.max(.4,Math.min(1.25,.42+.8*(y-hz)/(gd-hz))),el=document.createElement("div");el.className="rm";box.appendChild(el);
+  const sc=y=>Math.max(.4,Math.min(1.25,.42+.8*(y-hz)/(gd-hz))),el=document.createElement("div"),sp=SPR.side;el.className="rm";el.style.backgroundImage=`url(${sp.u})`;box.appendChild(el);
   const dist=Math.hypot(x1-x0,y1-y0),avg=(sc(y0)+sc(y1))/2,dur=dist/(300*avg)*1000,pauseAt=type==="pause"?R(.35,.6):-1,pauseLen=1300;
   let t0=0,last=0,dustT=0,paused=0,pauseDone=false,prog=0;
   const step=now=>{if(!el.isConnected)return;if(!t0){t0=now;last=now}const dt=now-last;last=now;
     if(pauseAt>=0&&!pauseDone&&prog>=pauseAt){paused+=dt;if(paused>=pauseLen)pauseDone=true}else prog=Math.min(1,prog+dt/dur);
-    const x=x0+(x1-x0)*prog,y=y0+(y1-y0)*prog,s=sc(y),w=118*s,h=w*181/240,moving=!(pauseAt>=0&&!pauseDone&&prog>=pauseAt);
+    const x=x0+(x1-x0)*prog,y=y0+(y1-y0)*prog,s=sc(y),w=sp.w*s,h=w*sp.ar,moving=!(pauseAt>=0&&!pauseDone&&prog>=pauseAt);
     let op=1;if(type==="away")op=Math.min(1,(1-prog)/.22);if(type==="toward")op=Math.min(1,prog/.22);op*=.65+.35*Math.min(1,s);
-    const fr=moving?Math.floor((now-t0)/105)%4:1,bob=moving?0:Math.sin(now/180)*2;
+    const fr=moving?Math.floor((now-t0)/(sp.flip?105:130))%4:1,bob=moving?0:Math.sin(now/180)*2;
     el.style.width=w+"px";el.style.height=h+"px";el.style.opacity=op;el.style.backgroundPosition=(fr*100/3)+"% 0";
-    el.style.transform=`translate(${x-w/2}px,${y-h+bob}px) scaleX(${dir})`;
+    el.style.transform=`translate(${x-w/2}px,${y-h+bob}px) scaleX(${sp.flip?dir:1})`;
     if(moving&&now-dustT>110&&op>.3){dustT=now;const d=document.createElement("span"),ds=Math.max(8,22*s);d.className="dust";
-      d.style.width=d.style.height=ds+"px";d.style.setProperty("--x",(x-dir*w*.34-ds/2)+"px");d.style.setProperty("--y",(y-h*.12-ds/2)+"px");d.style.setProperty("--dx",(-dir*R(8,18)*s)+"px");
+      d.style.width=d.style.height=ds+"px";const side=sp.flip;d.style.setProperty("--x",(x-(side?dir*w*.34:R(-w*.25,w*.25))-ds/2)+"px");d.style.setProperty("--y",(y-h*(side?.12:.06)-ds/2)+"px");d.style.setProperty("--dx",((side?-dir:Math.sign(R(-1,1)))*R(8,18)*s)+"px");
       d.style.opacity=op;box.insertBefore(d,el);setTimeout(()=>d.remove(),650)}
     if(prog<1)requestAnimationFrame(step);else el.remove()};
   requestAnimationFrame(step)}
@@ -351,10 +408,10 @@ function home(){const x=t();if(!S.recipes.length)return `<p class="empty">${x.lo
   const sc=curScene(),r=(S.override&&S.overridePick&&S.recipes.find(v=>v.id===S.overridePick))||shownPick(),msg=SC[sc][L];
   const counts=Object.keys(K).map(g=>[g,S.recipes.filter(r=>r.type===g).length]),showT=S.wx&&!S.override;
   return `${installBar()}<section><h1>${x.todayFor}</h1><p class="sub">${x.date(new Date())} · ${x.city}</p>${S.src==="err"?`<p class="note">${x.sheetErr}</p>`:""}</section>
-  <div class="tw">${yukiPeek()}<section class="today">
+  <div class="tw"><section class="today">
     <div class="wx">${ICON[SC[sc].ic]}<div class="m"><b>${msg[0]}</b><span>${showT?`${x.lo} ${S.wx.min}° · ${x.hi} ${S.wx.max}°`:x.sn[sc]}</span></div>${showT?`<span class="t">${S.wx.max}°</span>`:""}</div>
-    ${r?`<button class="pick" data-open="${esc(r.id)}">${pic(r)}<div class="body"><div class="q">${esc(curKind()==="any"||r.tags.includes(TAG[curKind()])?msg[1]:x.plain).replace("{m}",`<span style="color:var(--${G[r.g].c})">${esc(nm(r))}</span>`)}</div>${meta(r)}${tip(r)?`<div class="tip">${esc(tip(r))}</div>`:""}</div></button><button class="rr" data-act="rr">${x.rr}</button>`:""}
-  </section></div>
+    ${r?`<button class="pick" data-open="${esc(r.id)}"><div class="body"><div class="q">${esc(curKind()==="any"||r.tags.includes(TAG[curKind()])?msg[1]:x.plain).replace("{m}",`<span style="color:var(--${G[r.g].c})">${esc(nm(r))}</span>`)}</div>${meta(r)}${tip(r)?`<div class="tip">${esc(tip(r))}</div>`:""}</div></button><button class="rr" data-act="rr">${x.rr}</button>`:""}
+  </section><div class="roll rl" aria-hidden="true"></div><div class="roll rr" aria-hidden="true"></div><button class="ysit" data-act="ysit" aria-label="${esc(x.yuki)}"></button></div>
   ${PREVIEW?`<div class="preview"><span>${x.prev}</span>${SC_ORDER.map(k=>`<button data-wx="${k}" aria-pressed="${curScene()===k}">${x.sn[k]}</button>`).join("")}</div>`:""}
   <section><div class="sec-h"><h2>${x.genres}</h2></div>
     <div class="tiles">${counts.map(([g,n])=>`<button class="tile c${K[g].c}" data-genre="${g}"><b>${K[g][L]}</b><span>${x.cnt(n)}</span><i aria-hidden="true">${K[g].gl[L]}</i></button>`).join("")}</div></section>`}
@@ -593,7 +650,7 @@ function render(){const x=t();document.documentElement.lang=L;
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===L)));
   const fb=document.getElementById("fxbtn");fb.setAttribute("aria-pressed",String(S.fxOn));fb.setAttribute("aria-label",S.fxOn?x.fxOn:x.fxOff);fb.title=fb.getAttribute("aria-label");
   document.querySelectorAll("#tabbar button").forEach(b=>{b.querySelector("span").textContent=x[b.dataset.tab];if(b.dataset.tab===S.tab&&!S.detail)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  V.innerHTML=S.detail?detail(S.detail):S.tab==="list"?list():home();applyScene();if(S.detail){if(V.dataset.run!==S.detail){V.dataset.run=S.detail;scheduleRun(true)}}else{stopRoam();V.dataset.run=""}}
+  V.innerHTML=S.detail?detail(S.detail):S.tab==="list"?list():home();applyScene();if(S.detail){if(V.dataset.run!==S.detail){V.dataset.run=S.detail;scheduleRun(true)}}else{stopRoam();V.dataset.run="";homeAfter()}}
 function go(fn){closeViewer();fn();scrollTo(0,0);render()}
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -604,6 +661,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.genre)return go(()=>{S.tab="list";S.gf=d.genre;S.detail=null});
   if(d.gf){S.gf=d.gf;return render()}
   if(d.wx){S.override=d.wx;S.overridePick=null;return render()}
+  if(d.act==="replay"){scrollIntro();return}
+  if(d.act==="ysit"){if(introState!=="done")return;b.classList.remove("idle","hop");void b.offsetWidth;b.classList.add("hop");setTimeout(()=>{b.classList.remove("hop");groomLoop(b)},620);return}
   if(d.act==="yuki"){yukiHop(b);return}
   if(d.act==="zoom"){if(b.classList.contains("ok")){const i=b.querySelector("img");if(i)openViewer(i.currentSrc||i.src)}return}
   if(d.act==="rr"){reroll();return render()}
