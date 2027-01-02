@@ -336,15 +336,16 @@ const meta=r=>`<div class="meta"><span class="tagc c${G[r.g].c}">${G[r.g][L]}</s
 /* ---- 날씨 ---- */
 const RAIN=new Set([51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99]),SNOW=new Set([71,73,75,77,85,86]),CLOUD=new Set([3,45,48]);
 const tempKind=(max,min)=>((max+min)/2<=10?"cold":max>=27?"hot":"any");
+const wet=(code,prob,sum)=>(RAIN.has(code)||(prob!=null&&prob>=60))&&(sum==null||sum>=1);
 function recipeKind(code,max,min,prob,sum,isToday){if(SNOW.has(code))return"cold";
-  if((isToday&&prob!=null&&prob>=60)||(!isToday&&sum!=null&&sum>=1)||RAIN.has(code))return"rain";return tempKind(max,min)}
-function sceneOf(code,max,min,prob,wind,cc){if(SNOW.has(code))return"snow";if(RAIN.has(code)||(prob!=null&&prob>=60))return"rain";if(wind>=30)return"wind";
+  if(wet(code,prob,sum))return"rain";return tempKind(max,min)}
+function sceneOf(code,max,min,prob,wind,cc,sum){if(SNOW.has(code))return"snow";if(wet(code,prob,sum))return"rain";if(wind>=30)return"wind";
   if(CLOUD.has(code)||(cc!=null&&cc>=70))return"cloudy";const k=tempKind(max,min);return k==="cold"?"clear-cool":k==="hot"?"clear-hot":"clear-mild"}
-async function getWeather(){const key="hj-wx3-"+dayIndex();const c=load(key,null);if(c)return c;
+async function getWeather(){const key="hj-wx4-"+dayIndex();const c=load(key,null);if(c)return c;
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,cloud_cover_mean&timezone=Asia%2FTokyo&past_days=7&forecast_days=1`;
   const d=(await (await fetch(u)).json()).daily,n=d.time.length,i=n-1,cc=d.cloud_cover_mean?d.cloud_cover_mean[i]:null;
   const past=d.time.slice(0,i).map((_,j)=>recipeKind(d.weather_code[j],d.temperature_2m_max[j],d.temperature_2m_min[j],null,d.precipitation_sum[j],false)).reverse();
-  const out={scene:sceneOf(d.weather_code[i],d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i],d.wind_speed_10m_max[i],cc),
+  const out={scene:sceneOf(d.weather_code[i],d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i],d.wind_speed_10m_max[i],cc,d.precipitation_sum[i]),
     kind:recipeKind(d.weather_code[i],d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i],d.precipitation_sum[i],true),
     past,max:Math.round(d.temperature_2m_max[i]),min:Math.round(d.temperature_2m_min[i])};
   save(key,out);return out}
