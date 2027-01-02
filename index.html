@@ -256,30 +256,79 @@ function groomLoop(el){clearTimeout(groomT);const REST=8;el.style.backgroundPosi
     rest(2+Math.floor(Math.random()*3),()=>{if(!el.isConnected)return;el.classList.remove("idle");
       if(Math.random()<.6){const n=2+Math.floor(Math.random()*2),f=[];for(let i=0;i<n;i++)f.push(4,5,6,7);play(f,190,next)}else play([0,1,2,3],170,next)})};
   next()}
+function yukiWave(b){clearTimeout(groomT);b.dataset.wave=1;b.classList.remove("idle","hop");const tr=b.style.transform;
+  b.style.backgroundImage="url(img/ui/yuki-wave.webp)";b.style.backgroundSize="800% 100%";const F=i=>(i*100/7)+"% 0";let k=0;
+  b.animate([{transform:tr+" scale(1,1)"},{transform:tr+" scale(1.05,.93)",offset:.3},{transform:tr+" translateY(-3px) scale(.98,1.03)",offset:.65},{transform:tr+" scale(1,1)"}],{duration:280,easing:"ease-out"});
+  const tick=()=>{if(!b.isConnected)return;if(k>=8){b.style.backgroundImage="";b.style.backgroundSize="";delete b.dataset.wave;return groomLoop(b)}b.style.backgroundPosition=F(k++);groomT=setTimeout(tick,k===1?90:150)};tick()}
 function placeIdle(){const tw=document.querySelector(".tw");if(!tw)return;const card=tw.querySelector(".today"),y=tw.querySelector(".ysit"),rr=tw.querySelector(".rr");if(!card||!y)return;
   const s=sitSpot(card,96,79);y.className="ysit sitting";y.style.width="";y.style.height="";y.style.backgroundImage="";y.style.backgroundSize="";y.style.setProperty("--x",s.x+"px");y.style.setProperty("--y",s.y+"px");y.style.transform=`translate(${s.x}px,${s.y}px)`;y.style.opacity=1;groomLoop(y)}
+const EZ=(x,x1=.3,x2=.25)=>{let a=0,b=1,t=x;for(let i=0;i<22;i++){t=(a+b)/2;const u=1-t,bx=3*u*u*t*x1+3*u*t*t*x2+t*t*t;if(bx<x)a=t;else b=t}const u=1-t;return 3*u*t*t+t*t*t};
+function sitDown(tw,ys,sit){const g=ys.cloneNode();g.className="ysit yghost";g.removeAttribute("data-act");g.style.pointerEvents="none";ys.after(g);
+  const s=sitSpot(tw.querySelector(".today"),96,79),R=`translate(${sit.x}px,${sit.y}px)`,S=`translate(${s.x}px,${s.y}px)`;
+  g.animate([{transform:R+" scale(1,1)",opacity:1},{transform:R+" scale(1.04,.94)",opacity:0}],{duration:150,easing:"linear",fill:"forwards"});
+  ys.className="ysit sitting";ys.style.width="";ys.style.height="";ys.style.backgroundImage="";ys.style.backgroundSize="";ys.style.backgroundPosition=(8*100/11)+"% 0";ys.style.transform=S;
+  ys.animate([{transform:S+" scale(1.02,.97)",opacity:0},{transform:S+" scale(1.05,.93)",opacity:1,offset:.36},{transform:S+" translateY(1px) scale(1.14,.82)",opacity:1,offset:.58},{transform:S+" translateY(-2px) scale(.96,1.05)",opacity:1,offset:.8},{transform:S+" scale(1,1)",opacity:1}],{duration:420,easing:"ease-out",fill:"forwards"})}
 function scrollIntro(){const tw=document.querySelector(".tw");if(!tw)return;const card=tw.querySelector(".today"),rl=tw.querySelector(".rl"),rr=tw.querySelector(".rr"),ys=tw.querySelector(".ysit");
   if(!card||!rl||!rr||!ys)return;if(reduceMo()){introState="done";return placeIdle()}
   const tok=++introTok;introState="running";
-  const W=card.offsetWidth,H=card.offsetHeight,start=W-18+9,yw=96,yh=72,sit=sitSpot(card,yw,yh);
-  tw.querySelectorAll(".dust").forEach(e=>e.remove());clearTimeout(groomT);ys.className="ysit";ys.style.opacity=0;ys.style.width="96px";ys.style.height="72px";ys.style.backgroundImage="url(img/ui/yuki-run.webp)";ys.style.backgroundSize="400% 100%";
-  card.style.clipPath="inset(0 0 0 100%)";rr.style.opacity=0;rl.style.transform=`translate(${start}px,-220px)`;
+  const W=card.offsetWidth,H=card.offsetHeight,start=W-9,yw=96,yh=72,sit=sitSpot(card,yw,yh),gy=H-yh+6,MXS=[12,12,12,12],MYS=[45,47,39,42],GAP=10,ry=H*.6;
+  tw.querySelectorAll(".dust,.rib,.yghost").forEach(e=>e.remove());clearTimeout(groomT);ys.getAnimations().forEach(a=>a.cancel());
+  ys.className="ysit";ys.style.opacity=0;ys.style.width="96px";ys.style.height="72px";ys.style.backgroundImage="url(img/ui/yuki-run.webp)";ys.style.backgroundSize="400% 100%";
+  card.style.clipPath="inset(0 0 0 100%)";rr.style.opacity=1;rr.style.transform="";rl.style.transform=`translate(${start}px,0)`;
+  const NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("class","rib");sv.setAttribute("width",W);sv.setAttribute("height",H);
+  sv.style.cssText="position:absolute;left:0;top:0;overflow:visible;z-index:5;pointer-events:none";const kx=W-4;
+  sv.innerHTML=`<g class="knot"><rect class="band" x="${W-22}" y="${ry-4}" width="35" height="8" rx="2" fill="#ec8fa8" stroke="#d2698a" stroke-width="1"/>
+    <path class="bow" d="M${kx} ${ry} c-6 -12 -17 -10 -15 -1 c1 7 9 5 15 1 z M${kx} ${ry} c6 -12 17 -10 15 -1 c-1 7 -9 5 -15 1 z" fill="#f6a9bd" stroke="#d2698a" stroke-width="1.3"/>
+    <path class="tails" d="M${kx} ${ry+1} q-5 8 -9 14 M${kx} ${ry+1} q5 8 9 14" fill="none" stroke="#ec8fa8" stroke-width="3" stroke-linecap="round"/><circle cx="${kx}" cy="${ry}" r="3" fill="#e27a97"/></g>
+    <path class="str" d="" fill="none" stroke="#ec8fa8" stroke-width="3" stroke-linecap="round" opacity="0"/>`;
+  tw.appendChild(sv);const sv2=sv.cloneNode(false);sv2.style.zIndex=7;sv2.innerHTML=`<path class="stub" d="" fill="none" stroke="#ec8fa8" stroke-width="3" stroke-linecap="round" opacity="0"/>`;tw.appendChild(sv2);const stub=sv2.querySelector(".stub");
+  const knot=sv.querySelector(".knot"),str=sv.querySelector(".str");knot.style.transformBox="fill-box";knot.style.transformOrigin="center";
+  const rope=(ax,ay,bx,by,sag,op)=>{const cx=(ax+bx)/2,cy=(ay+by)/2+sag;str.setAttribute("d",`M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}`);str.setAttribute("opacity",op);
+    const dx=cx-bx,dy=cy-by,l=Math.hypot(dx,dy)||1;stub.setAttribute("d",`M${bx-dx/l*2} ${by-dy/l*2} L${bx+dx/l*9} ${by+dy/l*9}`);stub.setAttribute("opacity",op)};
   const puff=(x,y,n,s)=>{for(let i=0;i<n;i++){const d=document.createElement("span"),ds=s*(0.7+Math.random()*.6);d.className="dust";d.style.width=d.style.height=ds+"px";
     d.style.setProperty("--x",(x-ds/2+(Math.random()-.5)*20)+"px");d.style.setProperty("--y",(y-ds/2)+"px");d.style.setProperty("--dx",((Math.random()-.5)*40)+"px");tw.appendChild(d);setTimeout(()=>d.remove(),650)}};
-  const walkFrom=-4,walkDist=sit.x-walkFrom,T={drop:420,pop:520,runS:620,runE:2050,jumpE:2480};T.walkE=T.jumpE+walkDist/130*1000;
-  let t0=0,dustT=0,dropped=false;const at=(x,y,flip,fr)=>{ys.style.backgroundPosition=(fr*100/3)+"% 0";ys.style.transform=`translate(${x}px,${y}px) scaleX(${flip})`};
-  const step=now=>{if(!tw.isConnected||tok!==introTok)return;if(!t0)t0=now;const t=now-t0;
-    if(t<T.drop){const p=t/T.drop;rl.style.transform=`translate(${start}px,${-220*(1-p*p)}px)`}
-    else if(!dropped){dropped=true;rl.style.transform=`translate(${start}px,0)`;rr.style.opacity=1;puff(W-4,H+4,5,22)}
-    if(t>=T.pop&&t<T.runE){const p=Math.max(0,(t-T.runS)/(T.runE-T.runS)),e=p<.1?p*p*5:p,rx=start-(start+9)*Math.min(1,e);
+  const walkFrom=-4,walkDist=sit.x-walkFrom,bx=kx-84-2,by=ry-45,jx=bx-118;
+  const T={runIn:440,crouchE:620,jumpE:920,dropE:1070,strainE:1250,turnE:1360,runE:2180,slideE:2460,hopC:2620,hopE:2940};
+  T.walkE=T.hopE+Math.max(600,walkDist/330*1000);T.sitE=T.walkE+420;
+  ["img/ui/yuki-groom.webp","img/ui/yuki-run.webp","img/ui/yuki-wave.webp"].forEach(u=>{const im=new Image();im.src=u});
+  let t0=0,dustT=0,bit=false,landed=false,relX=0,mX=0,mY=0,rmX=0,rmY=0,endX=0,slid=false,hopped=false;
+  const band=knot.querySelector(".band"),bow=knot.querySelector(".bow"),tails=knot.querySelector(".tails");band.style.transformBox="fill-box";band.style.transformOrigin="100% 50%";bow.style.transformBox="fill-box";bow.style.transformOrigin="50% 50%";
+  const at=(x,y,flip,fr,sq=0,rot=0)=>{const mx=flip>0?96-MXS[fr]:MXS[fr],my=MYS[fr],a=rot*Math.sign(flip||1)*Math.PI/180,vx=(mx-48)*Math.abs(flip),vy=my-72;
+    mX=x+48+vx*Math.cos(a)-vy*Math.sin(a);mY=y+72+vx*Math.sin(a)+vy*Math.cos(a);
+    ys.style.backgroundPosition=(fr*100/3)+"% 0";ys.style.transform=`translate(${x}px,${y}px) scaleX(${flip}) scale(${1+sq*.6},${1-sq}) rotate(${rot}deg)`};
+  const cl=v=>Math.min(1,Math.max(0,v)),io=p=>p<.5?2*p*p:1-2*(1-p)*(1-p);
+  const step=now=>{if(!tw.isConnected||tok!==introTok){sv.remove();sv2.remove();return}if(!t0)t0=now;const t=now-t0;ys.style.opacity=1;
+    if(t<T.runIn){/* 1. 왼쪽에서 달려와 감속 */const p=t/T.runIn,e=1-Math.pow(1-p,2.2),x=-110+(jx+110)*e,d=x+110;
+      at(x,gy-Math.abs(Math.sin(d/104*Math.PI))*5*(1-p*.6),1,Math.floor(d/26)%4,0,3*(1-p));if(t-dustT>110){dustT=t;puff(x+10,H,1,14)}}
+    else if(t<T.crouchE){/* 웅크리기 (예비동작) */const p=(t-T.runIn)/(T.crouchE-T.runIn),e=Math.sin(p*Math.PI/2);at(jx+4*e,gy,1,1,.2*e,-6*e)}
+    else if(t<T.jumpE){/* 포물선 점프로 리본 물기 */const p=(t-T.crouchE)/(T.jumpE-T.crouchE),x=jx+4+(bx-jx-4)*(1-Math.pow(1-p,1.6)),y=gy+(by-gy)*p-Math.sin(p*Math.PI)*38;
+      at(x,y,1,p<.15?1:3,p<.12?.12-p:-.09*Math.sin(p*Math.PI),-16+18*p);if(p>.82){tails.style.opacity=0;rope(kx,ry+1,mX,mY,4,1)}}
+    else if(t<T.dropE){/* 물고 떨어짐 */const p=(t-T.jumpE)/(T.dropE-T.jumpE);if(!bit){bit=true;puff(kx,ry,2,10)}tails.style.opacity=0;
+      at(bx-14*p,by+(gy-by)*p*p,1,0,-.05,-6*p);rope(kx,ry,mX,mY,10,1);band.style.transform=`scaleX(${1-.15*p})`}
+    else if(t<T.strainE){/* 2. 무게 때문에 버팀 */const lt=t-T.dropE,p=lt/(T.strainE-T.dropE);if(!landed){landed=true;puff(bx-14+48,H,4,18)}
+      const sq=lt<90?.2*(1-lt/90):0,tr=Math.sin(lt/22)*1.6*(lt>60?1:0),lean=-14*Math.sin(cl(p*1.6)*Math.PI/2);
+      at(bx-14-4*io(p)+tr,gy,1,1,sq,lean+tr);const k=.15+.35*p;band.style.transform=`scaleX(${1-k})`;bow.style.transform=`scale(${1-k*.6}) rotate(${k*70}deg)`;bow.style.opacity=1-k*.6;
+      const wig=Math.sin(lt/30)*1.4*p;rl.style.transform=`translate(${start+wig}px,0)`;rope(kx,ry,mX,mY,1+Math.sin(lt/24)*1.2,1)}
+    else if(t<T.turnE){/* 살짝 뛰며 돌아서기 */const p=(t-T.strainE)/(T.turnE-T.strainE),f=p<.4?1:p<.6?1-10*(p-.4):-1;
+      at(bx-18-10*p,gy-Math.sin(p*Math.PI)*12,Math.abs(f)<.1?(f<0?-.1:.1):f,1,p<.2?.1:-.05,0);
+      const k=.5+.5*p;band.style.transform=`scaleX(${1-k})`;bow.style.transform=`scale(${1-k*.85}) rotate(${k*110}deg)`;bow.style.opacity=1-k;rl.style.transform=`translate(${start}px,0)`;rope(kx,ry,mX,mY,3,1)}
+    else if(t<T.runE){/* 가속하며 끌고 감 */knot.style.opacity=0;const p=(t-T.turnE)/(T.runE-T.turnE),e=EZ(p,.55,.45),rx=start-(start+9)*e;
       rl.style.transform=`translate(${rx}px,0)`;card.style.clipPath=`inset(0 0 0 ${Math.max(0,(rx+9)/W*100)}%)`;
-      const x=rx-yw*.55,y=H-yh+6;ys.style.opacity=Math.min(1,(t-T.pop)/120);at(x,y,-1,Math.floor(t/95)%4);
-      if(t-dustT>110&&t>T.runS){dustT=t;puff(x+yw*.8,H,1,18)}}
-    else if(t>=T.runE&&t<T.jumpE){card.style.clipPath="inset(0 0 0 0)";rl.style.transform="translate(0,0)";
-      const p=(t-T.runE)/(T.jumpE-T.runE),x0=-yw*.55,y0=H-yh+6,x1=walkFrom,y1=sit.y,x=x0+(x1-x0)*p,y=y0+(y1-y0)*p-Math.sin(Math.PI*p)*60;at(x,y,1,2)}
-    else if(t>=T.jumpE&&t<T.walkE){if(!ys.dataset.landed){ys.dataset.landed=1;puff(walkFrom+yw*.5,0,3,14)}
-      const p=(t-T.jumpE)/(T.walkE-T.jumpE),x=walkFrom+walkDist*p;at(x,sit.y+Math.abs(Math.sin(t/140*Math.PI))*-3,1,Math.floor(t/150)%4)}
-    else if(t>=T.walkE){card.style.clipPath="";delete ys.dataset.landed;introState="done";ys.style.transform="";ys.style.backgroundPosition="";puff(sit.x+48,0,3,14);placeIdle();
+      const d=start-rx,v=Math.min(1,e<.5?p*2.2:1),x=rx-(yw*.55+GAP+46)+(yw*.55+GAP+46-22)*e*e,bob=-Math.abs(Math.sin(d/104*Math.PI))*6*(.4+.6*v);
+      at(x,gy+bob,-1,Math.floor(d/26)%4,Math.abs(Math.sin(d/104*Math.PI))<.2?.05:-.03,3+8*v);
+      rope(rx,ry,mX,mY,2+Math.sin(t/60)*1.5,1);relX=x;endX=x;rmX=mX;rmY=mY;if(t-dustT>90){dustT=t;puff(x+yw*.8,H,1,18)}}
+    else if(t<T.slideE){/* 3. 브레이크: 발을 앞으로 뻗은 자세로 고정한 채 미끄러졌다가 몸만 살짝 되돌아옴 */card.style.clipPath="inset(0 0 0 0)";rl.style.transform="translate(0,0)";const lt=t-T.runE,p=lt/(T.slideE-T.runE);
+      const o=p<.55?-18*Math.sin(p/.55*Math.PI/2):-18+8*io((p-.55)/.45),x=endX+o;if(!slid){slid=true;puff(x+20,H,3,16)}if(p<.5&&t-dustT>60){dustT=t;puff(x+14,H,1,12)}
+      at(x,gy,-1,0,p<.55?.04:0,p<.55?-8*Math.sin(p/.55*Math.PI):-3*(1-io((p-.55)/.45)));rope(0,ry,mX,mY,3+6*p,1);relX=x;rmX=mX;rmY=mY}
+    else if(t<T.hopE){/* 4. 돌아서며 웅크림 → 탄성 점프 */const lt=t-T.slideE,f=cl(lt/320);rope(0,ry,rmX-6*f,rmY+18*f*f,8+14*f,1-f);
+      if(t<T.hopC){const p=lt/(T.hopC-T.slideE),fl=p<.35?-1:p<.55?-1+2*(p-.35)/.2:1;at(relX,gy,Math.abs(fl)<.12?(fl<0?-.12:.12):fl,1,.2*Math.sin(cl(p*1.3)*Math.PI/2),-4*p)}
+      else{const p=(t-T.hopC)/(T.hopE-T.hopC),q=1-Math.pow(1-p,1.8),x=relX+(walkFrom-relX)*q,y=gy+(sit.y-gy)*q-Math.sin(Math.PI*p)*46;
+        at(x,y,1,p<.08?1:3,p<.08?.1:p<.7?-.08:-.03,-14+16*p)}}
+    else if(t<T.walkE){str.setAttribute("opacity",0);stub.setAttribute("opacity",0);if(!hopped){hopped=true;puff(walkFrom+yw*.5,0,3,14)}
+      const lt=t-T.hopE,p=lt/(T.walkE-T.hopE),e=1-Math.pow(1-p,2.4),d=walkDist*e,x=walkFrom+d,ph=d/34*Math.PI,v=1-p*.7;
+      at(x,sit.y-Math.abs(Math.sin(ph))*5*v,1,lt<150?1:Math.floor(d/34)%4,lt<150?.16*(1-lt/150):(Math.abs(Math.sin(ph))<.25?.05*v:0),Math.sin(ph)*4*v)}
+    else if(t<T.sitE){if(!ys.dataset.sat){ys.dataset.sat=1;sitDown(tw,ys,sit)}}
+    else{card.style.clipPath="";delete ys.dataset.landed;delete ys.dataset.sat;introState="done";sv.remove();sv2.remove();ys.getAnimations().forEach(a=>a.cancel());tw.querySelectorAll(".yghost").forEach(g=>g.remove());ys.style.transform="";ys.style.backgroundPosition="";placeIdle();clearTimeout(groomT);{const w=[11,8,11,8];let k=0;const tk=()=>{if(!ys.isConnected)return;if(k>=w.length)return groomLoop(ys);ys.style.backgroundPosition=GF(w[k++]);groomT=setTimeout(tk,170)};groomT=setTimeout(tk,250)}
       try{localStorage.setItem("hj-intro",String(dayIndex()))}catch(e){};return}
     requestAnimationFrame(step)};
   requestAnimationFrame(step)}
@@ -664,7 +713,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.gf){S.gf=d.gf;return render()}
   if(d.wx){S.override=d.wx;S.overridePick=null;return render()}
   if(d.act==="replay"){scrollIntro();return}
-  if(d.act==="ysit"){if(introState!=="done")return;b.classList.remove("idle","hop");void b.offsetWidth;b.classList.add("hop");setTimeout(()=>{b.classList.remove("hop");groomLoop(b)},620);return}
+  if(d.act==="ysit"){if(introState!=="done"||b.dataset.wave)return;yukiWave(b);return}
   if(d.act==="yuki"){yukiHop(b);return}
   if(d.act==="zoom"){if(b.classList.contains("ok")){const i=b.querySelector("img");if(i)openViewer(i.currentSrc||i.src)}return}
   if(d.act==="rr"){reroll();return render()}
