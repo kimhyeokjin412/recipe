@@ -390,8 +390,11 @@ function recipeKind(code,max,min,prob,sum,isToday){if(SNOW.has(code))return"cold
   if(wet(code,prob,sum))return"rain";return tempKind(max,min)}
 function sceneOf(code,max,min,prob,wind,cc,sum){if(SNOW.has(code))return"snow";if(wet(code,prob,sum))return"rain";if(wind>=30)return"wind";
   if(CLOUD.has(code)||(cc!=null&&cc>=70))return"cloudy";const k=tempKind(max,min);return k==="cold"?"clear-cool":k==="hot"?"clear-hot":"clear-mild"}
-async function getWeather(){const key="hj-wx4-"+dayIndex();const c=load(key,null);if(c)return c;
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,cloud_cover_mean&timezone=Asia%2FTokyo&past_days=7&forecast_days=1`;
+function myPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(null),8000);
+  try{navigator.geolocation.getCurrentPosition(p=>fin([+p.coords.latitude.toFixed(2),+p.coords.longitude.toFixed(2)]),()=>fin(null),{timeout:7000,maximumAge:3600000,enableHighAccuracy:false})}catch(e){fin(null)}})}
+async function getWeather(){const key="hj-wx5-"+dayIndex();const c=load(key,null);if(c)return c;
+  const pos=await myPos(),la=pos?pos[0]:LAT,lo=pos?pos[1]:LON;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,cloud_cover_mean&timezone=auto&past_days=7&forecast_days=1`;
   const d=(await (await fetch(u)).json()).daily,n=d.time.length,i=n-1,cc=d.cloud_cover_mean?d.cloud_cover_mean[i]:null;
   const past=d.time.slice(0,i).map((_,j)=>recipeKind(d.weather_code[j],d.temperature_2m_max[j],d.temperature_2m_min[j],null,d.precipitation_sum[j],false)).reverse();
   const out={scene:sceneOf(d.weather_code[i],d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i],d.wind_speed_10m_max[i],cc,d.precipitation_sum[i]),
